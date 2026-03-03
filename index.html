@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>YouTube-Links</title>
+<script>
+  const DEFAULT = {
+    favourite:[
+      ["ИГОРЬ ЛИПСИЦ", "UC4DP6Lra7Pi0sM0cpKw5MOw"],
+      ["НИЦ ЛАИ", "UCPv-XHR1op_RFKa3_e6rR9Q"],
+      ["Версадоко", "UCOp58rDJcD-Tgfl8lmqtaKA"],
+      ["Коваленко", "UCY-ekT04DX2bQhzYvm2y5Lw"],
+      ["ВОТ ЭТО английский", "UCRGfRS5bu-U4xpMN6HBALVw"],
+      ["Praveen Mohan", "UConIiGihewoKs0x8Idji0qQ"],
+      ["euronews", "UCSrZ3UV4jOidv8ppoVuvW9Q"],
+      ["Забытые руины", "UCTUjcQH88KJODhSm8mc64pg"],
+      ["ГОЛОСА БУДУЩЕГО", "UCWYp3I0pggE6Qp3E76o2vIQ"],
+      ["Dreamy Flow", "UCjByBYYazGapmHpD3fd4mpA"],
+    ],
+    bridges:[
+      'https://rss-bridge.org/bridge01',
+      'https://rssbridge.flossboxin.org.in',
+      'https://rss-bridge.sans-nuage.fr',
+      'https://rss-bridge.lewd.tech',
+      'https://wtf.roflcopter.fr/rss-bridge',
+      'https://rss.nixnet.services',
+      'https://rss-bridge.ggc-project.de',
+      'https://rssbridge.bus-hit.me',
+      'https://feeds.proxeuse.com',
+      'https://rssbridge.boldair.dev',
+      'https://rss-bridge.bb8.fun',
+      'https://ololbu.ru/rss-bridge',
+      'https://tools.bheil.net/rss-bridge',
+      'https://bridge.suumitsu.eu',
+      'https://feed.eugenemolotov.ru',
+      'https://rss-bridge.mediani.de',
+      'https://rb.ash.fail',
+      'https://rss.noleron.com',
+      'https://rssbridge.projectsegfau.lt',
+      'https://rb.vern.cc',
+      'https://rss.bloat.cat',
+      'https://rssbridge.prenghy.org',
+    ],
+    downloadLinks:[
+      ['ytmp3', 'https://ytmp3.sc/'],
+      ['kayamcookie', 'https://kayamcookie.fr/'],
+      ['cornerstonecountry', 'https://cornerstonecountry.ca/'],
+      ['v1', 'https://v1.y2mate.nu/'],
+      ['senstech', 'https://senstech.fr/'],
+      ['kelownacontracting', 'https://kelownacontracting.ca/'],
+      ['faces100', 'https://faces100.co.za/'],
+      ['savemp3', 'https://es.savemp3.net/opb6h/youtube-video-to-mp3/'],
+      ['notube.net', 'https://notube.net/en/youtube-app-317']
+    ]
+  }
+</script>
+<style>
+  /* @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap'); */
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f2f7;
+    --surface: #ffffff;
+    --surface2: #e8eaf2;
+    --border: #d4d8e8;
+    --accent: #3d6fdb;
+    --accent-dim: rgba(61,111,219,0.12);
+    --text: #1a1d2e;
+    --text-muted: #080808;
+    --text-dim: #4a5070;
+    --toolbar-h: 64px;
+    --radius: 12px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0f14;
+      --surface: #161920;
+      --surface2: #1e2129;
+      --border: #2a2d38;
+      --accent: #5b8dee;
+      --accent-dim: rgba(91,141,238,0.15);
+      --text: #e8eaf0;
+      --text-muted: #636880;
+      --text-dim: #9da3bc;
+    }
+  }
+
+  html, body {
+    height: 100%; width: 100%;
+    background: linear-gradient(145deg,#ebecf0,#ebecf0);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .screens {
+    position: fixed;
+    inset: 0 0 var(--toolbar-h) 0;
+    overflow: auto;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .toolbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--toolbar-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 100;
+  }
+
+  .tb-btn {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: color 0.18s ease;
+    position: relative;
+  }
+
+  .tb-btn svg { width: 30px; height: 30px; transition: transform 0.18s ease; }
+ 
+  .tb-btn.active { color: var(--accent); }
+  .tb-btn.active svg { transform: scale(1.12); }
+
+  .tb-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 20%; right: 20%;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .scroll-content {
+    flex: 1;
+    min-height: 0;   
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 24px 20px;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    resize: none;
+    -webkit-appearance: none;
+    background-color: #ebecf0;
+    box-shadow: 0 4px 3px 1px #fcfcfc, 0 6px 8px #d6d7d9, 0 -4px 4px #cecfd1, 0 -6px 4px #fefefe, inset 0 0 3px #cecfd1;
+    color: #262626;
+  }
+
+  .form-input:focus {
+    box-shadow: 0 4px 3px 1px #fcfcfc,0 6px 8px #d6d7d9,0 -4px 4px #cecfd1,0 -6px 4px #fefefe,inset 0 0 5px 3px #999,inset 0 0 30px #aaa;
+    border-color: #fff0;
+  }
+
+  .form-input::placeholder { color: var(--text-muted); }
+  textarea.form-input { 
+    min-height: 90px; 
+    line-height: 1.5; 
+    width: 300px;
+    text-align: center;
+  field-sizing: content;}
+#screen-search label{text-align: center;}
+#search-page{width: 220px;}
+  input[type=number].form-input::-webkit-inner-spin-button,
+  input[type=number].form-input::-webkit-outer-spin-button { opacity: 0.4; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  /* .row-2 .form-group{width: 50%;}  */
+   #search-max, #search-min{width: 100px;}
+  .btn-primary { 
+    padding: 15px; 
+    font-family: var(--font);
+    font-size: 20px;
+    font-weight: 600; 
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.18s, transform 0.1s, box-shadow 0.18s; 
+    background-image: linear-gradient(to top, #d8d9db, #fff 80%, #fdfdfd);
+    border: 1px solid #8F9092;
+    box-shadow: 0 4px 3px 1px #fcfcfc, 0 6px 8px #d6d7d9, 0 -4px 4px #cecfd1, 0 -6px 4px #fefefe, inset 0 0 3px #cecfd1;
+    color: #606060;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .btn-primary { box-shadow: 0 4px 18px rgba(91,141,238,0.25); }
+  }
+
+  .btn-primary:active {box-shadow: 0 4px 3px 1px #fcfcfc,0 6px 8px #d6d7d9,0 -4px 4px #cecfd1,0 -6px 4px #fefefe,inset 0 0 5px 3px #999,inset 0 0 30px #aaa; }
+  .btn-primary:hover  { color: var(--btn-color);
+    background-color: var(--glow-color); }
+
+  .btn-secondary {
+    flex: 1;
+    padding: 13px;
+    background: var(--surface2);
+    color: var(--text-dim);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s, transform 0.1s;
+  }
+
+  .btn-secondary:active { transform: scale(0.97); }
+  .btn-secondary:hover  { background: var(--border); color: var(--text); }
+
+  .link-list { display: flex; flex-direction: column; gap: 10px; 
+    align-items: center;}
+
+  .link-btn {
+    text-align: center;
+    cursor: pointer;
+    padding: 9px 15px;
+    font-size: 20px;
+    border-radius: 30px;
+    transition: all .2s ease;
+    background-image: linear-gradient(to top, #d8d9db, #fff 80%, #fdfdfd);
+    border: 1px solid #8F9092;
+    box-shadow: 0 4px 3px 1px #fcfcfc, 0 6px 8px #d6d7d9, 0 -4px 4px #cecfd1, 0 -6px 4px #fefefe, inset 0 0 3px #cecfd1;
+    color: #606060;
+  }
+
+  .link-btn:active { 
+    box-shadow: 0 4px 3px 1px #fcfcfc,0 6px 8px #d6d7d9,0 -4px 4px #cecfd1,0 -6px 4px #fefefe,inset 0 0 5px 3px #999,inset 0 0 30px #aaa; }
+  .link-btn:hover  { color: var(--btn-color);
+    background-color: var(--glow-color);}
+
+  .link-btn .link-icon svg { width: 16px; height: 16px; }
+
+  .settings-section { margin-bottom: 24px; }
+
+  .settings-title {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text-muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .form-select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23636880' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+
+  .form-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+
+  .form-select option { background: var(--surface2); }
+
+  .btn-row { display: flex; gap: 10px; }
+
+  .iframe-wrap {
+    flex: 1;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+  }
+
+  .iframe-wrap.visible { display: flex; }
+
+  .iframe-wrap iframe {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: var(--surface2);
+  }
+ 
+</style>
+</head>
+<body>
+
+<div class="screens">
+
+  <!-- SCREEN 0: FAVORITES -->
+  <div class="screen" id="screen-fav">
+    <div class="scroll-content" id="fav-list-wrap">
+      <div class="link-list" id="fav-list"></div>
+    </div>
+    <div class="iframe-wrap" id="fav-iframe-wrap">
+      <iframe id="fav-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: SEARCH -->
+  <div class="screen active" id="screen-search">
+    <div class="scroll-content" id="search-form-wrap">
+      <div class="form-group">
+        <label class="form-label">Page</label>
+        <input class="form-input" id="search-page" type="number" value="1" min="1">
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">Min minutes</label>
+          <input class="form-input" id="search-min" type="number" value="" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max minutes</label>
+          <input class="form-input" id="search-max" type="number" value="" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Search</label>
+        <textarea class="form-input" id="search-text" placeholder="Enter search query…" rows="3"></textarea>
+      </div>
+      <button class="btn-primary" onclick="doSearch()">Search</button>
+    </div>
+    <div class="iframe-wrap" id="search-iframe-wrap">
+    </div>
+  </div>
+
+  <!-- SCREEN 2: DOWNLOAD -->
+  <div class="screen" id="screen-dl">
+    <div class="scroll-content" id="dl-list-wrap">
+      <div class="link-list" id="dl-list"></div>
+    </div>
+    <div class="iframe-wrap" id="dl-iframe-wrap">
+      <iframe id="dl-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: SETTINGS -->
+  <div class="screen" id="screen-settings">
+    <div class="scroll-content" id="settings-scroll">
+      <div class="settings-section">
+        <div class="settings-title">Bridge choice</div>
+        <select class="form-select" id="settings-select" onchange="selectChange(this.value)"></select>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">Bridges</div>
+        <button class="btn-primary" style="margin-bottom:14px" onclick="openSettingsIframe()">Check</button>
+      </div>
+      <div class="settings-section"> 
+        <div class="btn-row">
+          <button class="btn-secondary">Import</button>
+          <button class="btn-secondary">Export</button>
+        </div>
+      </div>
+    </div>
+    <div class="iframe-wrap" id="settings-iframe-wrap">
+      <iframe id="settings-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </div>
+  </div>
+
+</div>
+
+<nav class="toolbar">
+  <button class="tb-btn" id="tb-0" onclick="switchTab(0)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </svg>
+  </button>
+  <button class="tb-btn active" id="tb-1" onclick="switchTab(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+  </button>
+  <button class="tb-btn" id="tb-2" onclick="switchTab(2)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+  </button>
+  <button class="tb-btn" id="tb-3" onclick="switchTab(3)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</nav>
+
+<script>
+  // ── STATE ─────────────────────────────────────
+  let FAV_ITEMS  = DEFAULT['favourite'];      // [[name, channelId], ...]
+  let DL_ITEMS   = DEFAULT['downloadLinks'];  // [[name, url], ...]
+  let BRIDGES    = DEFAULT['bridges'];
+
+  const SETTINGS_CHECK_URL = 'https://rss-bridge.github.io/rss-bridge/General/Public_Hosts.html';
+
+  let currentTab    = 1;
+  let currentBridge = 0;   // index into BRIDGES — updated by selectChange()
+
+  // ── BUILD FAV BUTTONS ─────────────────────────
+  // Each button closes over the channelId and reads currentBridge at click-time.
+  const favList = document.getElementById('fav-list');
+  FAV_ITEMS.forEach(([label, channelId]) => {
+    const btn = document.createElement('button');
+    btn.className = 'link-btn';
+    btn.textContent = label;
+    btn.addEventListener('click', () => {
+      const url = BRIDGES[currentBridge]
+        + '/?action=display&bridge=YouTubeFeedExpanderBridge&channel='
+        + channelId + '&format=Html';
+      openIframe('fav', url);
+    });
+    favList.appendChild(btn);
+  });
+
+  // ── BUILD DOWNLOAD BUTTONS ────────────────────
+  // These URLs don't depend on the bridge, so a simple helper is fine.
+  const dlList = document.getElementById('dl-list');
+  DL_ITEMS.forEach(([label, url]) => {
+    const btn = document.createElement('button');
+    btn.className = 'link-btn';
+    btn.textContent = label;
+    btn.addEventListener('click', () => openIframe('dl', url));
+    dlList.appendChild(btn);
+  });
+
+  // ── BUILD SETTINGS SELECT ─────────────────────
+  const sel = document.getElementById('settings-select');
+  BRIDGES.forEach((opt, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = opt.replace('https://', '');
+    sel.appendChild(o);
+  });
+
+  // ── HELPERS ───────────────────────────────────
+  function selectChange(val) {
+    currentBridge = Number(val);
+  }
+
+  // ── TAB SWITCHING ─────────────────────────────
+  const SCREENS = ['screen-fav', 'screen-search', 'screen-dl', 'screen-settings'];
+
+  function switchTab(idx) {
+    if (idx === currentTab) {
+      if (idx === 1) destroySearchIframe();
+      else if (idx === 0) closeIframe('fav');
+      else if (idx === 2) closeIframe('dl');
+      else if (idx === 3) closeIframe('settings');
+      return;
+    }
+    document.getElementById('tb-' + currentTab).classList.remove('active');
+    document.getElementById(SCREENS[currentTab]).classList.remove('active');
+    currentTab = idx;
+    document.getElementById('tb-' + idx).classList.add('active');
+    document.getElementById(SCREENS[idx]).classList.add('active');
+  }
+
+  // ── SEARCH ────────────────────────────────────
+  function doSearch() {
+    const s   = encodeURIComponent(document.getElementById('search-text').value);
+    const pa  = document.getElementById('search-page').value || 1;
+    const min = document.getElementById('search-min').value || '';
+    const max = document.getElementById('search-max').value || '';
+    const url = `${BRIDGES[currentBridge]}/?action=display&bridge=YoutubeBridge&context=Search+result&s=${s}&pa=${pa}&duration_min=${min}&duration_max=${max}&format=Html`;
+    createSearchIframe(url);
+  }
+
+  function createSearchIframe(url) {
+    const wrap = document.getElementById('search-iframe-wrap');
+    const old  = wrap.querySelector('iframe');
+    if (old) old.remove();
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+    iframe.src = url;
+    wrap.appendChild(iframe);
+    document.getElementById('search-form-wrap').style.display = 'none';
+    wrap.classList.add('visible');
+  }
+
+  function destroySearchIframe() {
+    const wrap = document.getElementById('search-iframe-wrap');
+    const iframe = wrap.querySelector('iframe');
+    if (iframe) iframe.remove();
+    wrap.classList.remove('visible');
+    document.getElementById('search-form-wrap').style.display = '';
+  }
+
+  // ── PERSISTENT IFRAMES ────────────────────────
+  const LIST_IDS = { fav: 'fav-list-wrap', dl: 'dl-list-wrap', settings: 'settings-scroll' };
+
+  function openIframe(scope, url) {
+    const iframe = document.getElementById(scope + '-iframe');
+    const wrap   = document.getElementById(scope + '-iframe-wrap');
+    const listEl = document.getElementById(LIST_IDS[scope]);
+    iframe.src = url;
+    if (listEl) listEl.style.display = 'none';
+    wrap.classList.add('visible');
+  }
+
+  function closeIframe(scope) {
+    const wrap   = document.getElementById(scope + '-iframe-wrap');
+    const iframe = document.getElementById(scope + '-iframe');
+    const listEl = document.getElementById(LIST_IDS[scope]);
+    wrap.classList.remove('visible');
+    iframe.src = 'about:blank';
+    if (listEl) listEl.style.display = '';
+  }
+
+  function openSettingsIframe() {
+    openIframe('settings', SETTINGS_CHECK_URL);
+  }
+</script>
+</body>
+</html>
